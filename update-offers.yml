@@ -1,0 +1,40 @@
+name: Opdatér ugentlige tilbud
+
+# Kører automatisk hver mandag kl. 06:00 UTC, og kan også køres manuelt
+# fra fanen "Actions" på GitHub. Genererer offers.json og committer det,
+# så madplan-generator.html henter friske tilbud, næste gang siden loades.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch: {}
+
+jobs:
+  update-offers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installér afhængigheder
+        run: pip install requests
+
+      - name: Hent tilbud
+        run: |
+          python scraper.py \
+            --query "hakket oksekød" --query "kartofler" --query "kyllingebryst" \
+            --query "broccoli" --query "laksefilet" --query "røde linser" \
+            --query "flåede tomater" --query "løg" --query "pasta" --query "tun" \
+            --lat 55.6761 --lng 12.5683 \
+            --out offers.json
+
+      - name: Committér opdaterede tilbud
+        run: |
+          git config user.name "madplan-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add offers.json
+          git diff --staged --quiet || git commit -m "Ugentlig tilbudsopdatering $(date +'%Y-%m-%d')"
+          git push

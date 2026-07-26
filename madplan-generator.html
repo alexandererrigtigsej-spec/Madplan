@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Madplanen — Tilbudsavis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Lora', serif;
+    background-color: #F1EBDA;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(0,0,0,0.018) 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(0,0,0,0.018) 0, transparent 40%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.012) 0px, transparent 1px, transparent 2px);
+    color: #201D16;
+  }
+  .font-display { font-family: 'Fraunces', serif; }
+  .font-mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* ---------- MASTHEAD ---------- */
+  .masthead { max-width: 960px; margin: 0 auto; padding: 28px 24px 0; }
+  .dateline { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6350; border-bottom: 1px solid #201D16; padding-bottom: 8px; }
+  .masthead-title { text-align: center; padding: 18px 0 10px; border-bottom: 3px double #201D16; }
+  .masthead-title h1 { font-family: 'Fraunces', serif; font-weight: 900; font-size: 58px; letter-spacing: -0.01em; margin: 0; line-height: 0.95; }
+  .masthead-title .tag { font-family: 'Lora', serif; font-style: italic; font-size: 15px; color: #55503f; margin-top: 8px; }
+  @media (max-width: 640px) { .masthead-title h1 { font-size: 38px; } }
+
+  .lede { max-width: 960px; margin: 0 auto; padding: 22px 24px 8px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; justify-content: space-between; }
+  .stamp {
+    font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 15px; color: #A5332A;
+    border: 3px solid #A5332A; border-radius: 4px; padding: 10px 16px; transform: rotate(-4deg);
+    display: inline-block; text-transform: uppercase; letter-spacing: 0.05em;
+    position: relative;
+  }
+  .stamp::before, .stamp::after { content: ""; position: absolute; inset: 4px; border: 1px solid #A5332A; border-radius: 2px; opacity: 0.5; }
+  .stamp .big { display: block; font-size: 26px; font-family: 'Fraunces', serif; font-weight: 700; }
+
+  .day-toggle { display: flex; gap: 0; border: 1.5px solid #201D16; }
+  .day-btn { font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 9px 18px; border: none; border-right: 1.5px solid #201D16; background: #F1EBDA; cursor: pointer; color: #201D16; }
+  .day-btn:last-child { border-right: none; }
+  .day-btn.active { background: #201D16; color: #F1EBDA; }
+
+  hr.rule { max-width: 960px; margin: 26px auto; border: none; border-top: 1px solid #201D16; }
+  hr.rule.thin { max-width: 960px; margin: 18px auto; border: none; border-top: 1px solid #C9C0A6; }
+
+  main { max-width: 960px; margin: 0 auto; padding: 0 24px 60px; }
+
+  .section-kicker { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #A5332A; margin: 0 0 4px; }
+  .section-heading { font-family: 'Fraunces', serif; font-weight: 700; font-size: 28px; margin: 0 0 4px; }
+  .section-sub { font-family: 'Lora', serif; font-style: italic; font-size: 14px; color: #6B6350; margin: 0 0 22px; }
+
+  /* ---------- RECIPE "ARTICLES" ---------- */
+  .article { padding: 22px 0; border-bottom: 1px solid #C9C0A6; }
+  .article:first-of-type { padding-top: 0; }
+  .article-head { width: 100%; display: grid; grid-template-columns: 56px 1fr auto auto; gap: 16px; align-items: center; }
+  @media (max-width: 640px) { .article-head { grid-template-columns: 40px 1fr; row-gap: 12px; } .article-head .price-col { grid-column: 2; justify-self: start; } .article-head .servings-mini { grid-column: 1 / -1; } }
+  .day-num { font-family: 'Fraunces', serif; font-weight: 900; font-size: 40px; line-height: 1; color: #201D16; opacity: 0.85; }
+  .day-num small { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; margin-top: 2px; }
+  .title-toggle { background: none; border: none; padding: 0; margin: 0; text-align: left; cursor: pointer; font-family: inherit; color: inherit; align-self: start; }
+  .article-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 21px; line-height: 1.15; }
+  .article-title::after { content: " ▾"; font-size: 13px; opacity: 0.5; }
+  .title-toggle.open .article-title::after { content: " ▴"; }
+  .article-meta { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #6B6350; margin-top: 6px; }
+  .badge-tilbud { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; background: #D99A2B; color: #201D16; padding: 2px 8px; border-radius: 2px; margin-right: 6px; transform: rotate(-1.5deg); }
+  .price-col { text-align: right; }
+  .price-tag { font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .price-sub { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6B6350; }
+
+  .servings-mini { display: flex; align-items: center; gap: 8px; border: 1.5px solid #201D16; padding: 5px 6px 5px 12px; white-space: nowrap; }
+  .servings-mini-label { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #6B6350; }
+  .step-btn-sm { font-family: 'IBM Plex Mono', monospace; font-size: 14px; width: 24px; height: 24px; border: 1.5px solid #201D16; background: #F1EBDA; cursor: pointer; line-height: 1; color: #201D16; padding: 0; }
+  .step-btn-sm:hover { background: #201D16; color: #F1EBDA; }
+  .servings-mini-val { font-family: 'Fraunces', serif; font-weight: 700; font-size: 15px; width: 20px; text-align: center; }
+
+  .article-detail { margin-top: 20px; padding-top: 18px; border-top: 1px dashed #C9C0A6; display: grid; gap: 26px; }
+  @media (min-width: 720px) { .article-detail { grid-template-columns: 1.1fr 1fr; } }
+  .col-rule { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: #A5332A; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1px solid #A5332A; display: inline-block; }
+  .ing-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; padding: 4px 0; border-bottom: 1px dotted #DAD3BC; }
+  .ing-offer { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #A5332A; white-space: nowrap; }
+  .ing-full { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #A99F82; white-space: nowrap; }
+  ol.steps { font-size: 14.5px; margin: 14px 0 0; padding-left: 20px; }
+  ol.steps li { margin-bottom: 7px; }
+  .macro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #201D16; border: 1px solid #201D16; }
+  .macro-box { background: #F1EBDA; padding: 10px 12px; }
+  .macro-val { font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 600; }
+  .macro-key { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; color: #6B6350; }
+
+  .servings-box { display: flex; align-items: center; justify-content: space-between; border: 1.5px solid #201D16; padding: 8px 12px; margin-bottom: 16px; }
+  .servings-label-txt { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6B6350; }
+  .servings-stepper { display: flex; align-items: center; gap: 0; }
+  .step-btn { font-family: 'IBM Plex Mono', monospace; font-size: 16px; width: 28px; height: 28px; border: 1.5px solid #201D16; background: #F1EBDA; cursor: pointer; line-height: 1; color: #201D16; }
+  .step-btn:hover { background: #201D16; color: #F1EBDA; }
+  .servings-val { font-family: 'Fraunces', serif; font-weight: 700; font-size: 18px; width: 40px; text-align: center; }
+
+  /* ---------- RECEIPT ---------- */
+  .receipt-frame { display: flex; justify-content: center; padding-top: 6px; }
+  .receipt-wrap {
+    max-width: 340px; width: 100%; background: #FFFDF6; transform: rotate(-0.6deg);
+    box-shadow: 6px 8px 0 rgba(32,29,22,0.08), 0 0 0 1px rgba(32,29,22,0.06);
+    position: relative;
+  }
+  .tape { position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 90px; height: 26px; background: rgba(217,154,43,0.35); border: 1px solid rgba(217,154,43,0.5); }
+  .receipt-zigzag-top { height: 10px; background: linear-gradient(135deg, #F1EBDA 25%, transparent 25%) -6px 0/12px 12px repeat-x, linear-gradient(-135deg, #F1EBDA 25%, transparent 25%) -6px 0/12px 12px repeat-x; background-color: #FFFDF6; }
+  .receipt-title { text-align: center; padding: 14px 24px 14px; border-bottom: 1px dashed #C9C0A6; }
+  .receipt-body { padding: 10px 24px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  .receipt-item { padding: 6px 0; }
+  .receipt-line { display: flex; align-items: baseline; gap: 4px; }
+  .leader { flex: 1; border-bottom: 1px dotted #B7AE93; margin-bottom: 4px; }
+  .receipt-sub { display: flex; justify-content: space-between; font-size: 10.5px; color: #9A9482; }
+  .receipt-tilbud { color: #A5332A; font-weight: 600; }
+  .receipt-totals { padding: 14px 24px 20px; border-top: 1px dashed #C9C0A6; font-family: 'IBM Plex Mono', monospace; }
+  .receipt-total-row { display: flex; justify-content: space-between; font-size: 13px; color: #6B6350; }
+  .receipt-grand { display: flex; justify-content: space-between; font-size: 19px; font-weight: 600; margin-top: 6px; padding-top: 6px; border-top: 1px solid #201D16; }
+  .receipt-zigzag-bottom { height: 10px; background: linear-gradient(45deg, #F1EBDA 25%, transparent 25%) -6px 0/12px 12px repeat-x, linear-gradient(-45deg, #F1EBDA 25%, transparent 25%) -6px 0/12px 12px repeat-x; background-color: #FFFDF6; }
+
+  footer { text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #8A8267; padding: 10px 24px 40px; max-width: 960px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="dateline">
+    <span id="dateline-left">Husholdningens Tilbudsavis</span>
+    <span id="dateline-right"></span>
+  </div>
+  <div class="dateline" style="border-bottom:none; padding-top:4px; padding-bottom:0;">
+    <span id="dateline-status" class="font-mono" style="font-size:10.5px;"></span>
+    <span></span>
+  </div>
+  <div class="masthead-title">
+    <h1>MADPLANEN</h1>
+    <div class="tag">Ugens ret bestemmes af, hvad der er billigst i byen</div>
+  </div>
+</div>
+
+<div class="lede">
+  <div class="stamp">
+    Sparet denne uge
+    <span class="big" id="savings-amount">0 KR</span>
+  </div>
+  <div class="day-toggle" id="day-toggle"></div>
+</div>
+
+<hr class="rule" />
+
+<main>
+  <section>
+    <p class="section-kicker">Ugens forside</p>
+    <h2 class="section-heading">Madplanen</h2>
+    <p class="section-sub" id="plan-sub">Sorteret så retter med flest tilbudsvarer kommer først.</p>
+    <div id="plan-list"></div>
+  </section>
+
+  <hr class="rule" />
+
+  <section>
+    <p class="section-kicker">Bagerst i avisen</p>
+    <h2 class="section-heading">Indkøbslisten</h2>
+    <p class="section-sub" id="shopping-sub">Samlet på tværs af ugens retter, klar til at rive ud.</p>
+    <div class="receipt-frame">
+      <div class="receipt-wrap">
+        <div class="tape"></div>
+        <div class="receipt-zigzag-top"></div>
+        <div class="receipt-title">
+          <div class="font-display" style="font-size:17px; font-weight:600;">Kvittering</div>
+          <div class="font-mono" id="receipt-days" style="font-size:11px; color:#9A9482; margin-top:4px;"></div>
+        </div>
+        <div class="receipt-body" id="receipt-body"></div>
+        <div class="receipt-totals">
+          <div class="receipt-total-row"><span>Sparet i alt</span><span id="receipt-saved">-0.00 kr</span></div>
+          <div class="receipt-grand"><span>I ALT</span><span id="receipt-total">0.00 kr</span></div>
+        </div>
+        <div class="receipt-zigzag-bottom"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Demo med eksempeldata — udskift "OFFERS" med en rigtig tilbudskilde for at gøre avisen levende.</footer>
+
+<script>
+// -----------------------------------------------------------------------
+// LIVE TILBUD — sæt OFFERS_URL til jeres endpoint (fx offers.json genereret
+// ugentligt af scraper.py, se README). Findes filen ikke eller fejler
+// hentningen, falder siden automatisk tilbage til eksempeldata nedenfor,
+// så den aldrig går i stykker.
+// -----------------------------------------------------------------------
+const OFFERS_URL = "offers.json"; // relativ sti til jeres ugentligt opdaterede tilbudsfil
+
+const FALLBACK_OFFERS = [
+  { product_name: "Hakket oksekød 8-12%", store: "Netto", price_dkk: 39.95, price_before_dkk: 59.95 },
+  { product_name: "Kartofler 2kg net", store: "Rema 1000", price_dkk: 12.0, price_before_dkk: 19.95 },
+  { product_name: "Kyllingebryst filet", store: "Lidl", price_dkk: 45.0, price_before_dkk: 69.0 },
+  { product_name: "Broccoli", store: "Netto", price_dkk: 8.0, price_before_dkk: 14.0 },
+  { product_name: "Laksefilet m/skind", store: "Føtex", price_dkk: 89.0, price_before_dkk: 129.0 },
+  { product_name: "Røde linser øko", store: "Rema 1000", price_dkk: 16.0, price_before_dkk: 22.0 },
+  { product_name: "Flåede tomater", store: "Netto", price_dkk: 6.0, price_before_dkk: 9.0 },
+  { product_name: "Løg net 1kg", store: "Lidl", price_dkk: 9.0, price_before_dkk: 13.0 },
+  { product_name: "Pasta penne", store: "Rema 1000", price_dkk: 7.5, price_before_dkk: 12.0 },
+  { product_name: "Tun i vand", store: "Netto", price_dkk: 10.0, price_before_dkk: 15.0 },
+];
+
+let OFFERS = FALLBACK_OFFERS;
+let dataSourceInfo = { live: false, updatedAt: null };
+
+const RECIPES = [
+  { id: "oksekoed-gryde", title: "Hurtig oksekødsgryde med kartofler", servings: 4, minutes: 35, kcal: 520, protein: 32, fat: 22, carbs: 45,
+    instructions: ["Brun hakket oksekød ved høj varme.", "Tilsæt løg og hvidløg, svits 2 min.", "Tilsæt kartofler i tern, flåede tomater og bouillon.", "Simre under låg 20 min."],
+    ingredients: [
+      { name: "hakket oksekød", amount: 500, unit: "g", keywords: ["hakket oksekød"] },
+      { name: "kartofler", amount: 600, unit: "g", keywords: ["kartofler"] },
+      { name: "løg", amount: 2, unit: "stk", keywords: ["løg"] },
+      { name: "flåede tomater", amount: 400, unit: "g", keywords: ["flåede tomater"] },
+    ]},
+  { id: "kylling-karry", title: "Kylling i karry med ris", servings: 4, minutes: 30, kcal: 610, protein: 35, fat: 28, carbs: 52,
+    instructions: ["Skær kyllingebryst i tern, brun det.", "Tilsæt karry og løg.", "Hæld kokosmælk ved, simre 10 min.", "Server med ris."],
+    ingredients: [
+      { name: "kyllingebryst", amount: 500, unit: "g", keywords: ["kyllingebryst"] },
+      { name: "løg", amount: 1, unit: "stk", keywords: ["løg"] },
+      { name: "ris", amount: 300, unit: "g", keywords: ["ris"] },
+    ]},
+  { id: "laks-broccoli", title: "Ovnbagt laks med broccoli", servings: 4, minutes: 30, kcal: 490, protein: 38, fat: 22, carbs: 34,
+    instructions: ["Forbag kartofler 10 min ved 200°C.", "Tilsæt broccoli og laksefileter.", "Bag videre 12-15 min."],
+    ingredients: [
+      { name: "laksefilet", amount: 600, unit: "g", keywords: ["laksefilet"] },
+      { name: "broccoli", amount: 400, unit: "g", keywords: ["broccoli"] },
+      { name: "kartofler", amount: 500, unit: "g", keywords: ["kartofler"] },
+    ]},
+  { id: "linsegryde", title: "Vegetarisk linsegryde", servings: 4, minutes: 25, kcal: 380, protein: 18, fat: 6, carbs: 58,
+    instructions: ["Svits løg.", "Tilsæt røde linser, flåede tomater og bouillon.", "Simre 15 min."],
+    ingredients: [
+      { name: "røde linser", amount: 300, unit: "g", keywords: ["røde linser"] },
+      { name: "flåede tomater", amount: 400, unit: "g", keywords: ["flåede tomater"] },
+      { name: "løg", amount: 2, unit: "stk", keywords: ["løg"] },
+    ]},
+  { id: "pasta-tun", title: "Pasta med tun og fløde", servings: 4, minutes: 20, kcal: 560, protein: 27, fat: 24, carbs: 58,
+    instructions: ["Kog pasta.", "Svits løg, tilsæt fløde og tun.", "Vend pastaen i saucen."],
+    ingredients: [
+      { name: "pasta", amount: 400, unit: "g", keywords: ["pasta"] },
+      { name: "tun i vand", amount: 2, unit: "dåse", keywords: ["tun"] },
+      { name: "løg", amount: 1, unit: "stk", keywords: ["løg"] },
+    ]},
+];
+
+const FALLBACK_PRICE = { "hakket oksekød": 70, kartofler: 10, løg: 12, "flåede tomater": 12, kyllingebryst: 65, ris: 18, laksefilet: 160, broccoli: 25, "røde linser": 30, pasta: 14, "tun i vand": 45 };
+
+function bestOffer(keywords) {
+  const hits = OFFERS.filter((o) => keywords.some((k) => o.product_name.toLowerCase().includes(k)));
+  if (!hits.length) return null;
+  return hits.reduce((a, b) => (a.price_dkk < b.price_dkk ? a : b));
+}
+
+function estimatePrice(ing, offer) {
+  if (offer) return offer.price_dkk;
+  const perKg = FALLBACK_PRICE[ing.name] ?? 30;
+  const grams = ing.unit === "g" || ing.unit === "ml" ? ing.amount : ing.amount * 150;
+  return Math.round((perKg * grams) / 10) / 100;
+}
+
+function matchRecipe(recipe) {
+  let total = 0, hits = 0;
+  const matches = recipe.ingredients.map((ing) => {
+    const offer = bestOffer(ing.keywords);
+    const price = estimatePrice(ing, offer);
+    total += price;
+    if (offer) hits++;
+    return { ing, offer, price };
+  });
+  return { recipe, matches, total: Math.round(total * 100) / 100, perServing: Math.round((total / recipe.servings) * 100) / 100, hitRatio: hits / recipe.ingredients.length };
+}
+
+let planned = RECIPES.map(matchRecipe).sort((a, b) => b.hitRatio - a.hitRatio);
+function recomputePlanned() {
+  planned = RECIPES.map(matchRecipe).sort((a, b) => b.hitRatio - a.hitRatio);
+}
+let days = 5;
+let openIndex = 0;
+let servingsByDay = {}; // { dayIndex: antal portioner valgt for den dag }
+
+function getWeek() {
+  return Array.from({ length: days }, (_, i) => planned[i % planned.length]);
+}
+
+function servingsFor(dayIdx, pr) {
+  return servingsByDay[dayIdx] ?? pr.recipe.servings;
+}
+
+function factorFor(dayIdx, pr) {
+  return servingsFor(dayIdx, pr) / pr.recipe.servings;
+}
+
+function getShoppingList(week) {
+  const agg = {};
+  week.forEach((pr, dayIdx) => {
+    const factor = factorFor(dayIdx, pr);
+    pr.matches.forEach((m) => {
+      const key = m.ing.name;
+      if (!agg[key]) agg[key] = { name: key, unit: m.ing.unit, amount: 0, price: 0, onOffer: false, store: null, before: null };
+      agg[key].amount += m.ing.amount * factor;
+      agg[key].price += m.price * factor;
+      if (m.offer) { agg[key].onOffer = true; agg[key].store = m.offer.store; agg[key].before = m.offer.price_before_dkk; }
+    });
+  });
+  return Object.values(agg).sort((a, b) => Number(b.onOffer) - Number(a.onOffer) || a.name.localeCompare(b.name));
+}
+
+function renderDateline() {
+  const days_da = ["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"];
+  const now = new Date();
+  const d = days_da[now.getDay()];
+  const week_no = Math.ceil((((now - new Date(now.getFullYear(),0,1)) / 86400000) + new Date(now.getFullYear(),0,1).getDay() + 1) / 7);
+  document.getElementById("dateline-right").textContent = d.charAt(0).toUpperCase() + d.slice(1) + " · Årgang 1, uge " + week_no;
+
+  const statusEl = document.getElementById("dateline-status");
+  if (dataSourceInfo.live) {
+    const stamp = dataSourceInfo.updatedAt ? dataSourceInfo.updatedAt.toLocaleDateString("da-DK", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    statusEl.textContent = "● Live tilbud · opdateret " + stamp;
+    statusEl.style.color = "#3E6B4F";
+  } else {
+    statusEl.textContent = "○ Eksempeldata (offers.json ikke fundet)";
+    statusEl.style.color = "#A5332A";
+  }
+}
+
+async function loadOffers() {
+  try {
+    const res = await fetch(OFFERS_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data) || !data.length) throw new Error("Tomt eller ugyldigt svar");
+    OFFERS = data;
+    dataSourceInfo = { live: true, updatedAt: new Date() };
+  } catch (err) {
+    // Ingen live-fil endnu, eller den kunne ikke hentes — bliv på eksempeldata.
+    OFFERS = FALLBACK_OFFERS;
+    dataSourceInfo = { live: false, updatedAt: null };
+    console.info("Bruger eksempeldata (kunne ikke hente " + OFFERS_URL + "):", err.message);
+  }
+  recomputePlanned();
+  renderDateline();
+  render();
+}
+
+function renderDayToggle() {
+  const el = document.getElementById("day-toggle");
+  el.innerHTML = "";
+  [3, 5, 7].forEach((d) => {
+    const btn = document.createElement("button");
+    btn.className = "day-btn" + (days === d ? " active" : "");
+    btn.textContent = d + " dage";
+    btn.onclick = () => { days = d; openIndex = 0; servingsByDay = {}; render(); };
+    el.appendChild(btn);
+  });
+}
+
+function renderPlan(week) {
+  const el = document.getElementById("plan-list");
+  el.innerHTML = "";
+  week.forEach((pr, idx) => {
+    const article = document.createElement("div");
+    article.className = "article";
+
+    const servings = servingsFor(idx, pr);
+    const factor = factorFor(idx, pr);
+    const totalForMeal = pr.total * factor;
+    const isOpen = openIndex === idx;
+
+    const head = document.createElement("div");
+    head.className = "article-head";
+    head.innerHTML = `
+      <div class="day-num">${String(idx + 1).padStart(2,'0')}<small>dag</small></div>
+      <button class="title-toggle${isOpen ? " open" : ""}" data-role="toggle">
+        <div class="article-title">${pr.recipe.title}</div>
+        <div class="article-meta">${pr.recipe.minutes} min tilberedning ${pr.hitRatio > 0 ? `· <span class="badge-tilbud">${Math.round(pr.hitRatio * 100)}% på tilbud</span>` : ""}</div>
+      </button>
+      <div class="servings-mini">
+        <button class="step-btn-sm" data-act="minus" title="Færre portioner">–</button>
+        <div>
+          <div class="servings-mini-val">${servings}</div>
+          <div class="servings-mini-label">portioner</div>
+        </div>
+        <button class="step-btn-sm" data-act="plus" title="Flere portioner">+</button>
+      </div>
+      <div class="price-col">
+        <div class="price-tag">${totalForMeal.toFixed(2)} kr</div>
+        <div class="price-sub">${pr.perServing.toFixed(2)} kr/portion</div>
+      </div>`;
+    head.querySelector('[data-role="toggle"]').onclick = () => { openIndex = isOpen ? -1 : idx; render(); };
+    head.querySelector('[data-act="minus"]').onclick = () => {
+      servingsByDay[idx] = Math.max(1, servingsFor(idx, pr) - 1);
+      render();
+    };
+    head.querySelector('[data-act="plus"]').onclick = () => {
+      servingsByDay[idx] = servingsFor(idx, pr) + 1;
+      render();
+    };
+    article.appendChild(head);
+
+    if (isOpen) {
+      const detail = document.createElement("div");
+      detail.className = "article-detail";
+
+      const left = document.createElement("div");
+      left.style.gridColumn = "1 / -1";
+
+      const cols = document.createElement("div");
+      cols.style.display = "grid";
+      cols.style.gap = "26px";
+      cols.style.gridTemplateColumns = window.innerWidth >= 720 ? "1.1fr 1fr" : "1fr";
+
+      const ingWrap = document.createElement("div");
+      const ingHtml = pr.matches.map(m => {
+        const scaledAmount = m.ing.amount * factor;
+        const displayAmount = Number.isInteger(scaledAmount) ? scaledAmount : scaledAmount.toFixed(1).replace(/\.0$/, "");
+        return `
+        <div class="ing-row">
+          <span>${displayAmount}${m.ing.unit} ${m.ing.name}</span>
+          ${m.offer ? `<span class="ing-offer">tilbud · ${m.offer.store}</span>` : `<span class="ing-full">fuld pris</span>`}
+        </div>`;
+      }).join("");
+      const stepsHtml = pr.recipe.instructions.map(s => `<li>${s}</li>`).join("");
+      ingWrap.innerHTML = `
+        <span class="col-rule">Ingredienser til ${servings} portioner</span>
+        ${ingHtml}
+        <span class="col-rule" style="margin-top:16px; display:inline-block;">Fremgangsmåde</span>
+        <ol class="steps">${stepsHtml}</ol>`;
+
+      const macroWrap = document.createElement("div");
+      macroWrap.innerHTML = `
+        <span class="col-rule">Pr. portion (uændret ved skalering)</span>
+        <div class="macro-grid">
+          <div class="macro-box"><div class="macro-val">${pr.recipe.kcal}</div><div class="macro-key">kcal</div></div>
+          <div class="macro-box"><div class="macro-val">${pr.recipe.protein}g</div><div class="macro-key">protein</div></div>
+          <div class="macro-box"><div class="macro-val">${pr.recipe.fat}g</div><div class="macro-key">fedt</div></div>
+          <div class="macro-box"><div class="macro-val">${pr.recipe.carbs}g</div><div class="macro-key">kulhydrat</div></div>
+        </div>`;
+
+      cols.appendChild(ingWrap);
+      cols.appendChild(macroWrap);
+      left.appendChild(cols);
+      detail.appendChild(left);
+      article.appendChild(detail);
+    }
+
+    el.appendChild(article);
+  });
+}
+
+function renderReceipt(shoppingList) {
+  const body = document.getElementById("receipt-body");
+  body.innerHTML = shoppingList.map(item => `
+    <div class="receipt-item">
+      <div class="receipt-line">
+        <span>${item.name}</span>
+        <span class="leader"></span>
+        <span>${item.price.toFixed(2)} kr</span>
+      </div>
+      <div class="receipt-sub">
+        <span>${Math.round(item.amount)}${item.unit}</span>
+        ${item.onOffer ? `<span class="receipt-tilbud">TILBUD · ${item.store}</span>` : "<span></span>"}
+      </div>
+    </div>`).join("");
+
+  const total = shoppingList.reduce((s, i) => s + i.price, 0);
+  const saved = shoppingList.reduce((s, i) => (i.onOffer && i.before ? s + (i.before - i.price) : s), 0);
+  document.getElementById("receipt-total").textContent = total.toFixed(2) + " kr";
+  document.getElementById("receipt-saved").textContent = "-" + saved.toFixed(2) + " kr";
+  document.getElementById("receipt-days").textContent = days + " dages plan";
+  document.getElementById("shopping-sub").textContent = `Samlet på tværs af ugens ${days} retter, klar til at rive ud.`;
+  document.getElementById("plan-sub").textContent = "Sorteret så retter med flest tilbudsvarer kommer først.";
+  document.getElementById("savings-amount").textContent = Math.round(saved) + " KR";
+}
+
+function render() {
+  renderDayToggle();
+  const week = getWeek();
+  renderPlan(week);
+  renderReceipt(getShoppingList(week));
+}
+
+renderDateline();
+render();
+loadOffers();
+</script>
+</body>
+</html>
